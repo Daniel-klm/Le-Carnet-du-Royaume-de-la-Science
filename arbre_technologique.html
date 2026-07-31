@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Arbre Technologique — Royaume de la Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b120f;
+    --bg-2:#0e1613;
+    --panel:#121b17;
+    --panel-2:#182420;
+    --line:#26332c;
+    --line-soft:#1b2622;
+    --text:#e9efe9;
+    --text-dim:#8fa39a;
+    --text-dimmer:#5e7168;
+    --emerald:#5ef2a0;
+    --emerald-deep:#2f9e6a;
+    --emerald-glow:rgba(94,242,160,.55);
+    --amber:#e3b455;
+    --amber-glow:rgba(227,180,85,.5);
+    --locked:#3a4a44;
+    --locked-text:#66796f;
+    --danger:#e0716b;
+    --radius:10px;
+    --font-d:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+    --font-b:'Inter',ui-sans-serif,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(94,242,160,.07), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(227,180,85,.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-b);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:rgba(94,242,160,.3);}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:28px 26px;
+    background:linear-gradient(160deg, rgba(94,242,160,.05), transparent 60%), var(--panel);
+    position:relative;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  header.hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(94,242,160,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,242,160,.035) 1px, transparent 1px);
+    background-size:26px 26px;
+    mask-image:radial-gradient(ellipse 700px 300px at 10% 0%, black, transparent 70%);
+  }
+  .eyebrow{
+    font-family:var(--font-d);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--emerald);opacity:.85;margin:0 0 8px;
+  }
+  h1{
+    font-family:var(--font-d);font-weight:700;font-size:clamp(22px,4vw,34px);
+    margin:0 0 8px;letter-spacing:.2px;line-height:1.15;
+  }
+  .tagline{color:var(--text-dim);font-size:14.5px;max-width:62ch;line-height:1.6;margin:0 0 22px;}
+
+  .stats-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;position:relative;}
+  .stat-main{min-width:220px;flex:1 1 260px;}
+  .stat-label{font-family:var(--font-d);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+  .stat-value{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--emerald);margin-bottom:8px;}
+  .stat-value small{font-family:var(--font-b);font-weight:500;font-size:13px;color:var(--text-dim);}
+  .progress-track{height:11px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--emerald-deep),var(--emerald));box-shadow:0 0 14px var(--emerald-glow);transition:width .7s cubic-bezier(.2,.8,.2,1);width:0%;}
+
+  .mini-stats{display:flex;gap:16px;flex-wrap:wrap;flex:2 1 380px;}
+  .mini-stat{flex:1 1 110px;min-width:110px;}
+  .mini-stat .stat-label{font-size:10px;}
+  .mini-stat .progress-track{height:7px;}
+  .mini-stat .progress-fill{box-shadow:0 0 8px var(--emerald-glow);}
+  .mini-stat .stat-num{font-family:var(--font-d);font-size:13px;color:var(--text);margin-top:5px;}
+
+  .reset-btn{
+    background:none;border:1px solid var(--line);color:var(--text-dimmer);
+    font-family:var(--font-b);font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer;
+    transition:all .2s ease;white-space:nowrap;
+  }
+  .reset-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+  /* ---------- Legend / filters ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:18px;}
+  .status-legend{display:flex;gap:14px;flex-wrap:wrap;margin-right:8px;}
+  .status-chip{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-dim);}
+  .status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .dot-locked{background:var(--locked);}
+  .dot-available{background:var(--amber);box-shadow:0 0 6px var(--amber-glow);}
+  .dot-done{background:var(--emerald);box-shadow:0 0 6px var(--emerald-glow);}
+
+  .filters{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    display:flex;align-items:center;gap:6px;
+    font-family:var(--font-b);font-size:11.5px;color:var(--text-dim);
+    background:var(--panel-2);border:1px solid var(--line);border-radius:20px;
+    padding:6px 12px 6px 8px;cursor:pointer;transition:all .18s ease;user-select:none;
+  }
+  .chip .status-dot{width:8px;height:8px;}
+  .chip:hover{border-color:var(--text-dimmer);color:var(--text);}
+  .chip.active{border-color:var(--emerald);color:var(--text);background:rgba(94,242,160,.08);}
+
+  /* ---------- Tree canvas ---------- */
+  .tree-canvas{
+    position:relative;border:1px solid var(--line);border-radius:16px;
+    background:var(--panel);overflow:auto;padding:0;
+  }
+  .tree-grid{
+    position:relative;display:grid;
+    grid-template-columns:150px repeat(3,1fr);
+    gap:9px 16px;padding:16px 20px 24px;min-width:800px;
+  }
+  #edges{position:absolute;pointer-events:none;top:0;left:0;z-index:1;}
+
+  .corner,.palier-head{
+    position:sticky;top:0;z-index:6;background:var(--panel);
+    padding:10px 4px 12px;
+  }
+  .corner{left:0;z-index:7;}
+  .palier-head{text-align:left;}
+  .palier-head .p-title{font-family:var(--font-d);font-weight:700;font-size:13px;letter-spacing:1px;color:var(--text);}
+  .palier-head .p-sub{font-size:10.5px;color:var(--text-dimmer);margin-top:2px;}
+
+  .row-label{
+    position:sticky;left:0;z-index:4;background:var(--panel);
+    display:flex;align-items:center;gap:8px;padding:6px 8px 6px 2px;
+    font-family:var(--font-d);font-size:11.5px;font-weight:600;color:var(--text-dim);
+    align-self:stretch;border-right:1px dashed var(--line-soft);
+    transition:opacity .25s ease;
+  }
+  .row-label .dot{width:9px;height:9px;border-radius:3px;flex:none;}
+  .row-label.dim{opacity:.25;}
+
+  .cell{display:flex;flex-direction:column;gap:7px;justify-content:center;position:relative;z-index:2;}
+
+  .node{
+    position:relative;border-radius:9px;padding:8px 10px 7px;cursor:pointer;
+    background:var(--panel-2);border:1.4px solid var(--locked);
+    transition:box-shadow .25s ease, border-color .25s ease, opacity .25s ease, transform .18s ease;
+    min-height:56px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+    outline:none;
+  }
+  .node:focus-visible{outline:2px solid var(--emerald);outline-offset:2px;}
+  .node::before{
+    content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;
+    background:var(--node-accent,var(--locked));opacity:.85;
+  }
+  .node .n-id{font-family:var(--font-d);font-size:9.5px;letter-spacing:1px;color:var(--text-dimmer);}
+  .node .n-title{font-size:12px;line-height:1.32;color:var(--text);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .node .n-foot{display:flex;align-items:center;justify-content:space-between;margin-top:2px;}
+  .node .n-xp{font-family:var(--font-d);font-size:9.5px;color:var(--text-dimmer);}
+  .node .n-icon{font-size:11px;line-height:1;}
+
+  .node.locked{opacity:.5;}
+  .node.locked:hover{opacity:.72;border-color:var(--text-dimmer);}
+  .node.available{border-color:var(--amber);box-shadow:inset 0 0 0 1px rgba(227,180,85,.12);}
+  .node.available:hover{box-shadow:0 0 16px var(--amber-glow);transform:translateY(-1px);}
+  .node.available .n-title{color:var(--text);}
+  .node.done{border-color:var(--emerald);background:linear-gradient(160deg, rgba(94,242,160,.10), var(--panel-2));box-shadow:0 0 12px rgba(94,242,160,.16);}
+  .node.done:hover{box-shadow:0 0 20px var(--emerald-glow);transform:translateY(-1px);}
+
+  .tree-grid.filtering .node{opacity:.12;filter:grayscale(.7) saturate(.5);}
+  .tree-grid.filtering .node.match{opacity:1;filter:none;}
+  .tree-grid.filtering .node.match.locked{opacity:.55;}
+
+  path.edge{fill:none;stroke:var(--locked);stroke-width:1.4;stroke-dasharray:3 4;opacity:.55;}
+  path.edge.satisfied{stroke:var(--emerald);stroke-dasharray:none;stroke-width:1.7;opacity:.75;
+    filter:drop-shadow(0 0 3px rgba(94,242,160,.5));}
+
+  @keyframes revive{
+    0%{box-shadow:0 0 0 0 rgba(94,242,160,.55);}
+    55%{box-shadow:0 0 0 26px rgba(94,242,160,0);}
+    100%{box-shadow:0 0 12px rgba(94,242,160,.16);}
+  }
+  .node.reviving{animation:revive .95s ease-out;}
+  @keyframes pulseUnlock{
+    0%,100%{box-shadow:inset 0 0 0 1px rgba(227,180,85,.12);}
+    50%{box-shadow:0 0 22px var(--amber-glow);}
+  }
+  .node.newly-unlocked{animation:pulseUnlock 1.3s ease-in-out 2;}
+  @media (prefers-reduced-motion:reduce){
+    .node.reviving,.node.newly-unlocked{animation:none!important;}
+    .progress-fill{transition:none!important;}
+  }
+
+  .hint{color:var(--text-dimmer);font-size:12px;margin:14px 2px 0;}
+
+  /* ---------- Detail panel ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(4,8,6,.6);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:40;}
+  .backdrop.open{opacity:1;pointer-events:auto;}
+  aside.panel{
+    position:fixed;top:0;right:0;height:100vh;width:400px;max-width:92vw;
+    background:var(--panel);border-left:1px solid var(--line);
+    transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    z-index:50;overflow-y:auto;padding:22px 22px 26px;
+  }
+  aside.panel.open{transform:translateX(0);}
+  .panel-close{
+    position:absolute;top:16px;right:16px;background:none;border:1px solid var(--line);
+    color:var(--text-dim);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .panel-close:hover{border-color:var(--text-dim);color:var(--text);}
+  .panel-row-tag{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-dim);margin:4px 40px 4px 0;}
+  .panel-row-tag .dot{width:9px;height:9px;border-radius:3px;}
+  .panel-id{font-family:var(--font-d);font-size:11px;color:var(--text-dimmer);letter-spacing:1px;margin-top:10px;}
+  .panel-title{font-family:var(--font-d);font-weight:700;font-size:19px;line-height:1.3;margin:4px 40px 12px 0;}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .badge{font-size:10.5px;font-family:var(--font-d);letter-spacing:.4px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);color:var(--text-dim);}
+  .badge.st-locked{color:var(--locked-text);border-color:var(--locked);}
+  .badge.st-available{color:var(--amber);border-color:var(--amber);}
+  .badge.st-done{color:var(--emerald);border-color:var(--emerald);}
+
+  .sec{margin-bottom:15px;}
+  .sec h4{font-family:var(--font-d);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--text-dimmer);margin:0 0 5px;}
+  .sec p{font-size:13px;line-height:1.55;color:var(--text);margin:0;}
+
+  .prereq-list{display:flex;flex-direction:column;gap:6px;}
+  .prereq-item{
+    display:flex;align-items:center;gap:8px;font-size:12.5px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;cursor:pointer;
+  }
+  .prereq-item:hover{border-color:var(--text-dimmer);}
+  .prereq-item .pi-icon{font-size:11px;}
+  .prereq-item.ok{color:var(--emerald);}
+  .prereq-item.no{color:var(--text-dim);}
+
+  .btn-toggle{
+    width:100%;padding:13px;border-radius:9px;border:none;cursor:pointer;margin-top:6px;
+    font-family:var(--font-d);font-weight:700;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;
+    transition:all .2s ease;
+  }
+  .btn-toggle.can-do{background:var(--emerald);color:#062014;}
+  .btn-toggle.can-do:hover{box-shadow:0 0 18px var(--emerald-glow);}
+  .btn-toggle.undo{background:transparent;border:1.5px solid var(--emerald);color:var(--emerald);}
+  .btn-toggle.undo:hover{background:rgba(94,242,160,.08);}
+  .btn-toggle.blocked{background:var(--panel-2);color:var(--locked-text);cursor:not-allowed;border:1px solid var(--line);}
+
+  .storage-warn{font-size:11.5px;color:var(--amber);background:rgba(227,180,85,.08);border:1px solid rgba(227,180,85,.3);
+    border-radius:8px;padding:8px 10px;margin-bottom:14px;display:none;}
+  .storage-warn.show{display:block;}
+
+  footer{margin-top:20px;color:var(--text-dimmer);font-size:11.5px;line-height:1.6;text-align:center;}
+
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 40px;}
+    header.hero{padding:20px 16px;}
+    .stats-row{flex-direction:column;align-items:stretch;}
+    .tree-grid{grid-template-columns:110px repeat(3,150px);min-width:600px;}
+    .node{min-height:50px;padding:7px 8px 6px;}
+    .node .n-title{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Arbre technologique personnel</p>
+    <h1>Le Royaume de la Science</h1>
+    <p class="tagline">50 nœuds, 10 branches, 3 paliers. Chaque case gagnée est une pierre de moins entre toi et le prochain problème réel que tu sauras résoudre. Clique sur une pierre pour voir son détail — les pierres scellées attendent que leurs prérequis soient achevés.</p>
+
+    <div class="stats-row">
+      <div class="stat-main">
+        <div class="stat-label">Progression globale</div>
+        <div class="stat-value" id="mainStatValue">0 XP <small>/ 0 XP</small></div>
+        <div class="progress-track"><div class="progress-fill" id="mainProgressFill"></div></div>
+      </div>
+      <div class="mini-stats" id="paliersStats"></div>
+      <button class="reset-btn" id="resetBtn" title="Réinitialiser toute la progression">↺ Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="status-legend">
+      <span class="status-chip"><span class="status-dot dot-locked"></span>Scellé</span>
+      <span class="status-chip"><span class="status-dot dot-available"></span>Disponible</span>
+      <span class="status-chip"><span class="status-dot dot-done"></span>Achevé</span>
+    </div>
+    <div class="filters" id="filterChips"></div>
+  </div>
+
+  <div class="tree-canvas">
+    <div class="tree-grid" id="treeGrid">
+      <svg id="edges"><defs>
+        <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L8,4 L0,8 z" fill="currentColor"></path>
+        </marker>
+      </defs></svg>
+    </div>
+  </div>
+
+  <p class="hint">Astuce : ta progression est sauvegardée automatiquement, en privé, liée à ton compte — tu peux fermer cette page et revenir plus tard.</p>
+
+  <footer>Construit à partir de « De l'étudiant au bâtisseur » et de tes 50 projets. Modifie librement le code de cette page (prérequis, couleurs, XP) — c'est ton arbre.</footer>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="panel" id="panel">
+  <button class="panel-close" id="panelClose">✕</button>
+  <div class="panel-row-tag" id="panelRowTag"></div>
+  <div class="panel-id" id="panelId"></div>
+  <div class="panel-title" id="panelTitle"></div>
+  <div class="badges" id="panelBadges"></div>
+  <div class="storage-warn" id="storageWarn">Stockage indisponible dans ce contexte : ta progression restera visible pendant cette session mais ne sera pas sauvegardée après fermeture.</div>
+  <div class="sec"><h4>Mise en situation</h4><p id="panelSituation"></p></div>
+  <div class="sec"><h4>La complication</h4><p id="panelComplication"></p></div>
+  <div class="sec"><h4>La solution apportée</h4><p id="panelSolution"></p></div>
+  <div class="sec"><h4>Compétences à mobiliser</h4><p id="panelCompetences"></p></div>
+  <div class="sec"><h4>Outils &amp; méthodologie</h4><p id="panelOutils"></p></div>
+  <div class="sec" id="panelPrereqSec">
+    <h4>Prérequis</h4>
+    <div class="prereq-list" id="panelPrereqList"></div>
+  </div>
+  <button class="btn-toggle" id="panelToggleBtn"></button>
+</aside>
+
+<script>
+const DATA = {"rows": [{"id": "lang", "label": "Anglais & Écriture", "color": "#E39BB9", "members": ["A16", "A1", "B17", "C6", "C14"]}, {"id": "mathphys", "label": "Mathématiques & Physique", "color": "#8FB4E3", "members": ["A7", "B2", "B4", "B10"]}, {"id": "info", "label": "Informatique", "color": "#6FCFC6", "members": ["A8", "A10", "C7"]}, {"id": "electro", "label": "Électronique & IoT", "color": "#E3AE55", "members": ["A2", "B12", "B16", "B18", "C1"]}, {"id": "energie", "label": "Énergie", "color": "#D3C24A", "members": ["A13", "B7", "B13", "B19", "C4", "C9"]}, {"id": "eau", "label": "Eau", "color": "#5CC0E3", "members": ["A11", "A12", "B1", "B9", "C2", "C13"]}, {"id": "agri", "label": "Agriculture", "color": "#79C463", "members": ["B3", "B6", "B14", "B15", "C5", "C12"]}, {"id": "finance", "label": "Finance & Économie", "color": "#C6A05C", "members": ["A3", "A4", "A6", "B5", "B11", "C8", "C11"]}, {"id": "mgmt", "label": "Management & Stratégie", "color": "#C57C7C", "members": ["A5", "A9", "A15", "B8", "C3"]}, {"id": "meta", "label": "Méta & Transversal", "color": "#AC8CE3", "members": ["A14", "C10", "C15"]}], "nodes": [{"id": "A1", "title": "Carnet du Royaume de la Science (blog)", "domaine": "Écriture / Communication", "palier": "A", "row": "lang", "xp": 15, "credit": "Débutant · durée estimée 2h/semaine en continu · 15 XP (arbre technologique)", "situation": "Tu commences un long parcours d'apprentissage et personne autour de toi ne suit ta progression.", "complication": "Sans trace écrite, tes progrès restent invisibles et la motivation s'effondre sur la durée.", "solution": "Ouvrir un blog gratuit (Blogger, WordPress.com ou Medium) et publier un résumé hebdomadaire de ce que tu apprends.", "competences": "Rédaction, synthèse, régularité.", "outils": "Blogger/WordPress (gratuit), méthode SQ3R pour résumer, calendrier de publication.", "prereqs": []}, {"id": "A2", "title": "Simulation de circuit sur Tinkercad", "domaine": "Électronique", "palier": "A", "row": "electro", "xp": 15, "credit": "Débutant · durée estimée 3h · 15 XP (arbre technologique)", "situation": "Tu veux apprendre l'électronique mais n'as pas encore de matériel.", "complication": "Sans pratique, la théorie électrique reste abstraite et vite oubliée.", "solution": "Construire et simuler un circuit simple (LED + résistance + interrupteur) sur Tinkercad Circuits.", "competences": "Loi d'Ohm, lecture de schémas électriques.", "outils": "Tinkercad Circuits (gratuit), tutoriels Arduino.cc.", "prereqs": []}, {"id": "A3", "title": "Budget personnel sur tableur", "domaine": "Finance personnelle", "palier": "A", "row": "finance", "xp": 15, "credit": "Débutant · durée estimée 3h + suivi continu · 15 XP (arbre technologique)", "situation": "Tu gères déjà un peu d'argent (bourse, aide familiale) sans réel suivi.", "complication": "Sans suivi, impossible de savoir où part l'argent ni d'anticiper les manques.", "solution": "Construire une feuille de suivi mensuel (entrées/sorties/épargne) sur Google Sheets.", "competences": "Tableur, notions comptables de base.", "outils": "Google Sheets (gratuit), méthode des enveloppes budgétaires.", "prereqs": []}, {"id": "A4", "title": "Portefeuille boursier fictif", "domaine": "Finance / Économie", "palier": "A", "row": "finance", "xp": 25, "credit": "Débutant-Intermédiaire · durée estimée 1h/semaine sur 3 mois · 25 XP (arbre technologique)", "situation": "Tu veux comprendre les marchés financiers sans risquer d'argent réel.", "complication": "La théorie financière reste abstraite sans confrontation aux vrais mouvements de marché.", "solution": "Créer un portefeuille fictif (simulateur gratuit type Investopedia) et le suivre 3 mois en justifiant chaque choix.", "competences": "Analyse financière de base, gestion du risque.", "outils": "Investopedia Stock Simulator (gratuit), journal de décisions.", "prereqs": []}, {"id": "A5", "title": "Analyse SWOT d'un commerce local", "domaine": "Management / Stratégie", "palier": "A", "row": "mgmt", "xp": 20, "credit": "Débutant · durée estimée 4h · 20 XP (arbre technologique)", "situation": "Tu observes chaque jour de petits commerces sans jamais analyser leur fonctionnement.", "complication": "Sans grille d'analyse, on ne voit pas les vraies forces/faiblesses stratégiques d'une entreprise.", "solution": "Choisir un petit commerce du quartier, réaliser un SWOT complet et proposer deux recommandations.", "competences": "Analyse stratégique, observation de terrain.", "outils": "Grille SWOT (livre de Durand), entretien informel avec le commerçant.", "prereqs": []}, {"id": "A6", "title": "Suivi du taux de change USD/CDF", "domaine": "Économie", "palier": "A", "row": "finance", "xp": 25, "credit": "Débutant · durée estimée 30 min/jour sur 4 semaines · 25 XP (arbre technologique)", "situation": "Le taux de change impacte ta vie quotidienne mais reste incompris.", "complication": "Sans suivi ni analyse, les variations semblent aléatoires et incompréhensibles.", "solution": "Suivre le taux quotidiennement 4 semaines, noter les événements économiques du jour, expliquer chaque variation notable.", "competences": "Macroéconomie de base, esprit d'analyse.", "outils": "Google Sheets, presse économique locale, méthode des 5 pourquoi.", "prereqs": []}, {"id": "A7", "title": "30 exercices de calcul différentiel (MIT 18.01)", "domaine": "Mathématiques", "palier": "A", "row": "mathphys", "xp": 25, "credit": "Débutant-Intermédiaire · durée estimée 10h · 25 XP (arbre technologique)", "situation": "Les mathématiques supérieures te semblent éloignées de l'ingénierie réelle.", "complication": "Sans pratique intensive, la théorie mathématique ne devient jamais un réflexe.", "solution": "Résoudre 30 exercices du cours MIT OCW 18.01 en vérifiant chaque réponse avec les corrigés fournis.", "competences": "Dérivées, limites, raisonnement analytique.", "outils": "MIT OpenCourseWare (gratuit), méthode Feynman sur les points de blocage.", "prereqs": []}, {"id": "A8", "title": "Mini-site vitrine HTML/CSS", "domaine": "Informatique / Marketing", "palier": "A", "row": "info", "xp": 25, "credit": "Intermédiaire · durée estimée 8h · 25 XP (arbre technologique)", "situation": "Tu as une idée d'entreprise mais aucune existence en ligne.", "complication": "Sans présence numérique, une idée reste invisible et peu crédible.", "solution": "Créer un site vitrine gratuit (HTML/CSS, hébergé sur GitHub Pages) présentant une idée d'entreprise fictive.", "competences": "HTML/CSS de base, storytelling de marque.", "outils": "freeCodeCamp (gratuit), GitHub Pages (hébergement gratuit).", "prereqs": []}, {"id": "A9", "title": "Business plan complet (fictif)", "domaine": "Management / Entrepreneuriat", "palier": "A", "row": "mgmt", "xp": 30, "credit": "Intermédiaire · durée estimée 10h · 30 XP (arbre technologique)", "situation": "Tu rêves d'une entreprise de recharge solaire mais n'as jamais écrit de plan d'affaires.", "complication": "Sans structure écrite, une idée reste un vague souhait, jamais un projet finançable.", "solution": "Rédiger un business plan complet (marché, offre, finances prévisionnelles, opérations) pour une entreprise fictive de recharge solaire.", "competences": "Stratégie, finance prévisionnelle, rédaction structurée.", "outils": "Trame gratuite (ex. SCORE.org), livre de Durand pour la structure.", "prereqs": []}, {"id": "A10", "title": "CS50 + calcul de seuil de rentabilité", "domaine": "Informatique", "palier": "A", "row": "info", "xp": 30, "credit": "Intermédiaire · durée estimée 12h · 30 XP (arbre technologique)", "situation": "Tu veux apprendre à coder tout en consolidant tes bases de gestion.", "complication": "Coder sans application concrète reste abstrait et vite abandonné.", "solution": "Suivre les 3 premières semaines de CS50 (Harvard, gratuit sur edX) et coder un programme calculant un seuil de rentabilité.", "competences": "Logique de programmation, notions financières.", "outils": "CS50 (edX, gratuit), Python ou C.", "prereqs": []}, {"id": "A11", "title": "Carte des points d'eau du quartier", "domaine": "Eau / Cartographie", "palier": "A", "row": "eau", "xp": 20, "credit": "Débutant · durée estimée 6h · 20 XP (arbre technologique)", "situation": "Tu veux comprendre concrètement le problème d'accès à l'eau chez toi.", "complication": "Sans données précises, impossible de proposer une solution ciblée.", "solution": "Cartographier sur Google My Maps tous les points d'accès à l'eau du quartier (puits, robinets, forages) avec leur état.", "competences": "Collecte de données de terrain, cartographie numérique.", "outils": "Google My Maps (gratuit), grille d'enquête simple.", "prereqs": []}, {"id": "A12", "title": "Revue de littérature : potabilisation low-cost", "domaine": "Sciences de l", "palier": "A", "row": "eau", "xp": 25, "credit": "Intermédiaire · durée estimée 8h · 25 XP (arbre technologique)", "situation": "Tu veux te spécialiser sur l'eau mais ne connais pas encore les techniques existantes.", "complication": "Sans revue de l'existant, tu risques de réinventer une solution déjà connue et moins bonne.", "solution": "Rédiger une synthèse de 2 pages sur 3 techniques low-cost (filtre biosable, SODIS, chloration simple), sources et limites.", "competences": "Recherche documentaire, synthèse scientifique, paraphrase rigoureuse.", "outils": "Google Scholar (gratuit), ressources de l'OMS.", "prereqs": []}, {"id": "A13", "title": "Dimensionnement d'une mini-centrale solaire", "domaine": "Énergie", "palier": "A", "row": "energie", "xp": 25, "credit": "Intermédiaire · durée estimée 6h · 25 XP (arbre technologique)", "situation": "Tu veux comprendre comment on calcule les besoins énergétiques d'un foyer avant d'investir.", "complication": "Sans méthode de calcul, on sous- ou surdimensionne systématiquement les installations solaires.", "solution": "Utiliser un calculateur solaire gratuit pour dimensionner une installation couvrant les besoins réels d'un foyer type.", "competences": "Calcul de puissance/énergie, lecture de fiches techniques.", "outils": "Calculateurs solaires gratuits en ligne, cours edX Delft \"Solar Energy\".", "prereqs": []}, {"id": "A14", "title": "Arbre technologique personnel v1", "domaine": "Méta-apprentissage", "palier": "A", "row": "meta", "xp": 20, "credit": "Débutant · durée estimée 4h · 20 XP (arbre technologique)", "situation": "Tu as beaucoup d'objectifs mais aucune vision d'ensemble visuelle de tes compétences et dépendances.", "complication": "Sans carte visuelle, on perd le fil de ce qu'il faut apprendre avant quoi.", "solution": "Construire une première version de ton arbre technologique avec draw.io, reprenant les domaines et projets de ce document.", "competences": "Structuration de connaissances, pensée systémique.", "outils": "draw.io / diagrams.net (gratuit), découpage en nœuds et prérequis (voir Partie Bonus).", "prereqs": []}, {"id": "A15", "title": "Analyse d'un cas Harvard gratuit", "domaine": "Management", "palier": "A", "row": "mgmt", "xp": 20, "credit": "Intermédiaire · durée estimée 5h · 20 XP (arbre technologique)", "situation": "Tu veux t'entraîner à la décision stratégique sans encore diriger de vraie entreprise.", "complication": "La théorie de gestion seule ne prépare pas à des décisions réelles, ambiguës, sous incertitude.", "solution": "Lire un cas HBS gratuit et rédiger ta propre recommandation avant de la comparer à la décision réelle.", "competences": "Analyse de cas, prise de décision argumentée.", "outils": "Cas gratuits Harvard Business Publishing, grille SWOT/PESTEL.", "prereqs": []}, {"id": "A16", "title": "100 cartes Anki de vocabulaire scientifique anglais", "domaine": "Anglais", "palier": "A", "row": "lang", "xp": 15, "credit": "Débutant · durée estimée 15 min/jour en continu · 15 XP (arbre technologique)", "situation": "Tu veux accéder aux meilleures ressources mondiales, presque toutes en anglais.", "complication": "Le vocabulaire technique anglais est le principal frein à la compréhension des cours et articles internationaux.", "solution": "Créer et réviser quotidiennement un paquet de 100 cartes Anki de vocabulaire scientifique/technique/business.", "competences": "Anglais technique, mémorisation espacée.", "outils": "Anki (gratuit), méthode de répétition espacée.", "prereqs": []}, {"id": "B1", "title": "Filtre à eau maison", "domaine": "Eau / Chimie", "palier": "B", "row": "eau", "xp": 35, "credit": "Intermédiaire · durée estimée 4h · 35 XP (arbre technologique)", "situation": "Ton quartier n'a pas toujours accès à une eau claire et fiable.", "complication": "L'eau brute contient des particules que les foyers ne savent pas traiter simplement.", "solution": "Construire un filtre multicouche (gravier, sable, charbon de bois, coton) dans une bouteille plastique et comparer la turbidité avant/après.", "competences": "Chimie de base, mesure/comparaison, rigueur expérimentale.", "outils": "Bouteille plastique, sable, charbon, gravier ; méthode scientifique (hypothèse-test-mesure).", "prereqs": ["A12"]}, {"id": "B2", "title": "Circuit avec pile : vérifier la loi d'Ohm", "domaine": "Physique / Électronique", "palier": "B", "row": "mathphys", "xp": 30, "credit": "Intermédiaire · durée estimée 3h · 30 XP (arbre technologique)", "situation": "Tu as étudié la loi d'Ohm en théorie mais ne l'as jamais vérifiée toi-même.", "complication": "Une formule non vérifiée reste une croyance, pas une connaissance solide.", "solution": "Monter un circuit simple (pile, fils, ampoule/résistance) et mesurer tension/intensité pour vérifier V = R×I.", "competences": "Électricité de base, mesure, rigueur.", "outils": "Pile, fils, ampoule/résistance, multimètre si disponible (sinon estimation qualitative).", "prereqs": ["A2"]}, {"id": "B3", "title": "Potager en pot : irrigation comparée", "domaine": "Agriculture", "palier": "B", "row": "agri", "xp": 40, "credit": "Intermédiaire · durée estimée 1h installation + suivi 4 semaines · 40 XP (arbre technologique)", "situation": "Tu veux comprendre l'impact réel des techniques d'irrigation sur la croissance des plantes.", "complication": "Sans comparaison, on ne sait pas quelle méthode économise l'eau sans nuire au rendement.", "solution": "Planter 2 pots identiques, arroser l'un manuellement et l'autre en goutte-à-goutte (bouteille percée), comparer sur 4 semaines.", "competences": "Méthode expérimentale, agronomie de base.", "outils": "Pots, graines, bouteille percée, carnet de suivi.", "prereqs": []}, {"id": "B4", "title": "Thermomètre/hygromètre maison", "domaine": "Physique", "palier": "B", "row": "mathphys", "xp": 30, "credit": "Débutant-Intermédiaire · durée estimée 3h · 30 XP (arbre technologique)", "situation": "Tu veux mesurer les conditions climatiques locales sans matériel de laboratoire.", "complication": "Sans instrument, impossible de quantifier chaleur/humidité pour d'autres projets.", "solution": "Construire un instrument rudimentaire et l'étalonner par comparaison avec une appli météo fiable.", "competences": "Métrologie de base, étalonnage.", "outils": "Matériaux de récupération, appli météo pour étalonnage.", "prereqs": []}, {"id": "B5", "title": "Budget familial réel + optimisations", "domaine": "Finance personnelle", "palier": "B", "row": "finance", "xp": 35, "credit": "Intermédiaire · durée estimée 5h · 35 XP (arbre technologique)", "situation": "Ta famille gère un budget réel, souvent de manière intuitive.", "complication": "Sans analyse, des économies possibles ne sont jamais identifiées.", "solution": "Documenter (avec accord familial) les dépenses réelles d'un mois et proposer 3 optimisations chiffrées.", "competences": "Analyse budgétaire, communication délicate en famille.", "outils": "Cahier ou Google Sheets, méthode des enveloppes.", "prereqs": ["A3"]}, {"id": "B6", "title": "Composteur maison", "domaine": "Agriculture / Écologie", "palier": "B", "row": "agri", "xp": 35, "credit": "Intermédiaire · durée estimée 2h installation + suivi 4 semaines · 35 XP (arbre technologique)", "situation": "Les déchets de cuisine sont généralement jetés sans valorisation.", "complication": "Le sol manque souvent de matière organique pour bien nourrir les cultures.", "solution": "Construire un petit composteur (seau/bac percé) et suivre la décomposition des déchets sur 4 semaines.", "competences": "Biologie du sol, patience expérimentale.", "outils": "Seau/bac, déchets organiques, carnet d'observation.", "prereqs": []}, {"id": "B7", "title": "Éolienne miniature en carton", "domaine": "Énergie", "palier": "B", "row": "energie", "xp": 25, "credit": "Débutant · durée estimée 2h · 25 XP (arbre technologique)", "situation": "Tu veux comprendre concrètement comment le vent devient énergie utilisable.", "complication": "La conversion d'énergie reste abstraite sans manipulation physique.", "solution": "Construire une éolienne miniature en carton avec axe rotatif, observer sa rotation face au vent/ventilateur.", "competences": "Notions de mécanique, conversion d'énergie.", "outils": "Carton, bâtonnet, épingle, ventilateur.", "prereqs": ["A13"]}, {"id": "B8", "title": "Cartographie financière d'un commerçant local", "domaine": "Management", "palier": "B", "row": "mgmt", "xp": 35, "credit": "Intermédiaire · durée estimée 4h · 35 XP (arbre technologique)", "situation": "Tu veux appliquer les concepts de gestion à un cas réel, pas seulement théorique.", "complication": "La théorie seule ne montre pas les vraies contraintes de trésorerie d'un petit commerce.", "solution": "Interviewer un commerçant (avec accord) sur revenus/dépenses/difficultés, cartographier avec les concepts du livre de Durand.", "competences": "Entretien, analyse financière appliquée, discrétion/éthique.", "outils": "Grille d'entretien, livre de Durand comme grille de lecture.", "prereqs": ["A5"]}, {"id": "B9", "title": "Récupération d'eau de pluie miniature", "domaine": "Eau", "palier": "B", "row": "eau", "xp": 30, "credit": "Intermédiaire · durée estimée 3h · 30 XP (arbre technologique)", "situation": "L'eau de pluie est abondante à certaines saisons mais rarement captée.", "complication": "Sans système, cette eau est perdue alors qu'elle pourrait couvrir certains besoins.", "solution": "Construire un système miniature de récupération (bâche + seau + tube) et mesurer le volume collecté par pluie.", "competences": "Notions d'hydrologie, mesure de volume.", "outils": "Bâche/tôle, seau, tube, carnet de mesure.", "prereqs": ["A11"]}, {"id": "B10", "title": "Stéthoscope maison", "domaine": "Physique", "palier": "B", "row": "mathphys", "xp": 25, "credit": "Débutant · durée estimée 2h · 25 XP (arbre technologique)", "situation": "Tu veux comprendre la propagation du son à travers différents matériaux.", "complication": "L'acoustique reste théorique sans expérience directe.", "solution": "Fabriquer un stéthoscope simple (tube + entonnoirs) et comparer l'écoute selon les matériaux.", "competences": "Acoustique de base, bricolage simple.", "outils": "Tube souple, entonnoirs, carnet d'observation.", "prereqs": []}, {"id": "B11", "title": "Micro-business réel pendant 1 mois", "domaine": "Management / Finance", "palier": "B", "row": "finance", "xp": 60, "credit": "Avancé · durée estimée ~20h sur 1 mois · 60 XP (arbre technologique)", "situation": "Toute la théorie de gestion reste abstraite sans vraie mise en pratique commerciale.", "complication": "Gérer un vrai flux d'argent, de clients et de stock est très différent de la théorie lue.", "solution": "Lancer un petit commerce réel (recharge téléphone, revente simple, petite prestation) 1 mois avec comptabilité rigoureuse.", "competences": "Vente, comptabilité de base, gestion du temps, résilience.", "outils": "Cahier de comptes ou Google Sheets, méthode lean startup (tester petit, ajuster vite).", "prereqs": ["A9"]}, {"id": "B12", "title": "Pile maison (citron/pomme de terre)", "domaine": "Électronique / Chimie", "palier": "B", "row": "electro", "xp": 30, "credit": "Intermédiaire · durée estimée 2h · 30 XP (arbre technologique)", "situation": "Tu veux comprendre d'où vient concrètement l'électricité d'une pile.", "complication": "La réaction électrochimique reste abstraite sans manipulation.", "solution": "Construire une pile avec électrodes (zinc/cuivre) plantées dans un citron/pomme de terre, mesurer la tension produite.", "competences": "Électrochimie de base, mesure.", "outils": "Citrons/pommes de terre, électrodes (clou galvanisé + pièce de cuivre), multimètre si dispo.", "prereqs": ["B2"]}, {"id": "B13", "title": "Four solaire en carton", "domaine": "Énergie", "palier": "B", "row": "energie", "xp": 35, "credit": "Intermédiaire · durée estimée 4h · 35 XP (arbre technologique)", "situation": "Beaucoup de foyers cuisinent au bois/charbon, ressource coûteuse et polluante.", "complication": "L'énergie solaire gratuite n'est presque jamais captée pour la cuisson.", "solution": "Construire un four solaire (carton + aluminium + film transparent) et tester sa capacité à chauffer/cuire.", "competences": "Thermodynamique de base, bricolage.", "outils": "Carton, aluminium, film plastique, thermomètre.", "prereqs": ["A13"]}, {"id": "B14", "title": "Test de sol maison (test du bocal)", "domaine": "Agriculture", "palier": "B", "row": "agri", "xp": 25, "credit": "Débutant · durée estimée 1h + 24h de décantation · 25 XP (arbre technologique)", "situation": "Tu veux savoir si un terrain est adapté à une culture avant de planter.", "complication": "Sans analyse, on plante à l'aveugle et on découvre les problèmes de sol trop tard.", "solution": "Réaliser un test du bocal (terre + eau + agitation, observation des couches) pour estimer sable/limon/argile.", "competences": "Pédologie de base, observation.", "outils": "Bocal en verre, eau, terre, règle pour mesurer les couches.", "prereqs": ["B3"]}, {"id": "B15", "title": "Irrigation goutte-à-goutte low-cost", "domaine": "Agriculture", "palier": "B", "row": "agri", "xp": 35, "credit": "Intermédiaire · durée estimée 3h · 35 XP (arbre technologique)", "situation": "L'arrosage manuel gaspille souvent beaucoup d'eau, ressource rare.", "complication": "Sans système efficace, l'eau s'évapore ou ruisselle sans nourrir les racines.", "solution": "Construire un système goutte-à-goutte avec bouteilles percées suspendues au-dessus des plants.", "competences": "Gestion de l'eau, agronomie appliquée.", "outils": "Bouteilles plastiques, aiguille/clou chaud, carnet de suivi de consommation.", "prereqs": ["B3"]}, {"id": "B16", "title": "Détecteur de niveau d'eau (sans Arduino)", "domaine": "Électronique", "palier": "B", "row": "electro", "xp": 40, "credit": "Intermédiaire · durée estimée 3h · 40 XP (arbre technologique)", "situation": "Beaucoup de foyers gèrent des réservoirs sans indicateur de niveau.", "complication": "Sans capteur, on découvre trop tard qu'un réservoir est vide ou déborde.", "solution": "Construire un détecteur simple (deux fils dénudés, pile, LED) qui s'allume au contact de l'eau.", "competences": "Électronique de base, circuits logiques simples.", "outils": "Fils, pile, LED, résistance simple.", "prereqs": ["B1"]}, {"id": "B17", "title": "Mini-atelier scientifique pour enfants du quartier", "domaine": "Communication / Pédagogie", "palier": "B", "row": "lang", "xp": 40, "credit": "Intermédiaire · durée estimée 4h préparation + 1h atelier · 40 XP (arbre technologique)", "situation": "Tu veux vérifier si tu maîtrises vraiment un concept en l'enseignant.", "complication": "Beaucoup pensent maîtriser un sujet jusqu'à devoir l'expliquer simplement à un enfant.", "solution": "Organiser un atelier gratuit d'1h expliquant un concept simple, avec une expérience pratique, à des enfants du quartier.", "competences": "Pédagogie, vulgarisation, prise de parole.", "outils": "Effet protégé (enseigner pour apprendre), matériel simple selon le concept choisi.", "prereqs": ["A15"]}, {"id": "B18", "title": "Réparation d'un appareil électronique simple", "domaine": "Électronique", "palier": "B", "row": "electro", "xp": 45, "credit": "Intermédiaire-Avancé · durée estimée 3h · 45 XP (arbre technologique)", "situation": "Un appareil de la maison (radio, lampe, ventilateur) est en panne ou peu performant.", "complication": "Sans compréhension du circuit, on jette ou paie une réparation évitable.", "solution": "Ouvrir (débranché, en sécurité) l'appareil, identifier le circuit, diagnostiquer et tenter une réparation simple.", "competences": "Diagnostic électronique, sécurité électrique, patience.", "outils": "Tournevis, méthode de diagnostic par élimination, tutoriels iFixit.", "prereqs": ["B2"]}, {"id": "B19", "title": "Maquette de mini-réseau électrique villageois", "domaine": "Énergie", "palier": "B", "row": "energie", "xp": 50, "credit": "Avancé · durée estimée 5h · 50 XP (arbre technologique)", "situation": "Tu veux comprendre comment un mini-réseau solaire dessert plusieurs foyers.", "complication": "La distribution électrique à plusieurs points reste abstraite sans modélisation physique.", "solution": "Construire une maquette : pile = générateur solaire, plusieurs LED = foyers, interrupteurs = demande variable.", "competences": "Circuits en parallèle, notions de distribution électrique.", "outils": "Piles, fils, LED, interrupteurs simples.", "prereqs": ["A13"]}, {"id": "C1", "title": "Prototype IoT de capteur de qualité de l'eau", "domaine": "Électronique / IoT", "palier": "C", "row": "electro", "xp": 150, "credit": "Avancé · durée estimée ~30h · 150 XP (arbre technologique)", "situation": "Les foyers n'ont aucun moyen simple de vérifier la qualité de leur eau au quotidien.", "complication": "Les tests professionnels sont coûteux et peu accessibles localement.", "solution": "Construire un prototype avec microcontrôleur (Arduino/ESP32), capteur de turbidité, et alerte (LED, buzzer ou SMS via module GSM).", "competences": "Programmation embarquée, électronique, capteurs.", "outils": "Arduino/ESP32, capteur de turbidité, méthode de prototypage itératif.", "prereqs": ["B16"]}, {"id": "C2", "title": "Système de potabilisation solaire amélioré (SODIS+)", "domaine": "Eau / Énergie", "palier": "C", "row": "eau", "xp": 150, "credit": "Avancé · durée estimée ~25h · 150 XP (arbre technologique)", "situation": "L'accès à l'eau potable reste un problème quotidien dans certaines zones.", "complication": "Les méthodes SODIS classiques sont lentes et peu fiables par temps nuageux.", "solution": "Concevoir une version améliorée (réflecteurs concentrant la lumière, minuteur d'exposition) et tester son efficacité vs méthode standard.", "competences": "Chimie de l'eau, optique de base, méthode expérimentale rigoureuse.", "outils": "Bouteilles PET, réflecteurs aluminium, test de qualité de l'eau avant/après.", "prereqs": ["B1", "A12"]}, {"id": "C3", "title": "Micro-entreprise réelle sur 6 mois", "domaine": "Entrepreneuriat", "palier": "C", "row": "mgmt", "xp": 250, "credit": "Avancé · durée estimée ~100h sur 6 mois · 250 XP (arbre technologique)", "situation": "Tu veux vraiment apprendre à gérer une entreprise, pas seulement en théorie.", "complication": "Une entreprise réelle confronte à des problèmes qu'aucun livre ne peut anticiper.", "solution": "Créer et faire fonctionner une micro-entreprise réelle 6 mois, avec comptabilité complète et bilan final.", "competences": "Gestion complète (vente, finance, opérations, RH), résilience.", "outils": "Livre de Durand comme référence, Google Sheets pour la comptabilité, méthode lean startup.", "prereqs": ["B11", "B8"]}, {"id": "C4", "title": "Système solaire photovoltaïque fonctionnel", "domaine": "Énergie", "palier": "C", "row": "energie", "xp": 150, "credit": "Avancé · durée estimée ~20h + budget modeste · 150 XP (arbre technologique)", "situation": "Tu veux résoudre un vrai problème d'électricité, pas seulement le simuler.", "complication": "Un système réel nécessite un dimensionnement correct sous peine de panne ou de danger.", "solution": "Concevoir, acheter (petit budget épargné) et installer un système basique (panneau + batterie + régulateur) pour un usage réel.", "competences": "Dimensionnement électrique, sécurité électrique, gestion de petit budget.", "outils": "Calculateur solaire, fiches techniques constructeur, méthode de test progressif.", "prereqs": ["A13", "B7"]}, {"id": "C5", "title": "Étude de cas d'irrigation agricole locale", "domaine": "Agriculture / Économie", "palier": "C", "row": "agri", "xp": 150, "credit": "Avancé · durée estimée ~25h · 150 XP (arbre technologique)", "situation": "Une exploitation agricole locale rencontre des problèmes de rendement ou de gestion de l'eau.", "complication": "Sans étude rigoureuse, les décisions agricoles restent intuitives et coûteuses.", "solution": "Mener une étude complète (visite, mesures, entretiens) et produire un rapport avec recommandations chiffrées.", "competences": "Agronomie, analyse de données, rédaction de rapport professionnel.", "outils": "Grille d'enquête, test de sol, méthode de calcul de rendement.", "prereqs": ["B3", "B15"]}, {"id": "C6", "title": "Article ou poster pour conférence/concours étudiant", "domaine": "Rédaction scientifique", "palier": "C", "row": "lang", "xp": 200, "credit": "Avancé · durée estimée ~30h · 200 XP (arbre technologique)", "situation": "Tu veux commencer à construire une reconnaissance académique/scientifique.", "complication": "Sans production formelle, même un excellent travail reste invisible pour la communauté scientifique.", "solution": "Rédiger et soumettre un article ou poster sur un projet précédent à une conférence étudiante ou un concours.", "competences": "Rédaction scientifique rigoureuse, méthodologie de recherche, présentation.", "outils": "Structure IMRaD, retours de pairs/professeurs avant soumission.", "prereqs": ["A1"]}, {"id": "C7", "title": "Application de suivi des prix agricoles", "domaine": "Informatique / Agriculture", "palier": "C", "row": "info", "xp": 200, "credit": "Avancé · durée estimée ~40h · 200 XP (arbre technologique)", "situation": "Les fermiers locaux vendent souvent sans connaître les prix réels du marché.", "complication": "Sans information fiable, les producteurs restent en position de faiblesse à la négociation.", "solution": "Développer une application web/mobile simple de consultation/publication des prix agricoles locaux.", "competences": "Développement web/mobile, compréhension des marchés agricoles.", "outils": "Framework web simple (Google Sites puis React si niveau suffisant), enquête terrain.", "prereqs": ["A8", "A10"]}, {"id": "C8", "title": "Collecte de fonds pour financer un projet", "domaine": "Finance / Management", "palier": "C", "row": "finance", "xp": 120, "credit": "Avancé · durée estimée ~15h · 120 XP (arbre technologique)", "situation": "Un de tes projets nécessite un budget que tu n'as pas.", "complication": "Sans stratégie de financement, un bon projet reste bloqué faute de moyens.", "solution": "Organiser une campagne de financement (crowdfunding gratuit ou collecte locale structurée) avec dossier clair.", "competences": "Communication persuasive, gestion financière, transparence.", "outils": "Plateforme de crowdfunding gratuite, dossier de présentation (pitch simple).", "prereqs": ["C11"]}, {"id": "C9", "title": "Mini-réseau électrique communautaire réel", "domaine": "Énergie (projet lourd)", "palier": "C", "row": "energie", "xp": 300, "credit": "Expert · durée estimée ~60h + budget conséquent · 300 XP (arbre technologique)", "situation": "Plusieurs foyers voisins n'ont pas d'accès fiable à l'électricité.", "complication": "Un système partagé nécessite une vraie ingénierie de distribution et de gestion des usages.", "solution": "Concevoir et installer, avec accord des voisins, un mini-réseau desservant 2-3 foyers depuis une source solaire partagée.", "competences": "Ingénierie électrique, gestion de projet communautaire, médiation sociale.", "outils": "Dimensionnement rigoureux, accord écrit entre foyers, suivi de consommation.", "prereqs": ["C4", "B19"]}, {"id": "C10", "title": "Hackathon international en ligne (eau/énergie/agritech)", "domaine": "Résolution de problèmes", "palier": "C", "row": "meta", "xp": 180, "credit": "Avancé · durée estimée 24-48h intensif · 180 XP (arbre technologique)", "situation": "Tu veux tester tes compétences face à d'autres candidats sous forte contrainte de temps.", "complication": "Sans mise en situation réelle sous pression, on ignore si ses compétences tiennent face à un défi chronométré.", "solution": "T'inscrire à un hackathon gratuit en ligne sur eau/énergie/agritech et livrer une solution en équipe en 24-48h.", "competences": "Travail d'équipe, prototypage rapide, présentation sous pression.", "outils": "Devpost ou MLH pour trouver des hackathons, méthode de sprint design.", "prereqs": []}, {"id": "C11", "title": "Business plan réel + présentation à un mentor", "domaine": "Management / Finance", "palier": "C", "row": "finance", "xp": 200, "credit": "Avancé · durée estimée ~30h · 200 XP (arbre technologique)", "situation": "Ton micro-business (C3) fonctionne et tu veux le faire grandir sérieusement.", "complication": "Sans projections crédibles, impossible de convaincre un partenaire ou investisseur.", "solution": "Construire un plan d'affaires avec projections sur 3 ans et le présenter à un mentor/entrepreneur local pour un retour critique réel.", "competences": "Modélisation financière, présentation orale, gestion du feedback.", "outils": "Google Sheets pour les projections, méthode du pitch en 10 slides, réseau via ton université.", "prereqs": ["A9"]}, {"id": "C12", "title": "Système de stockage post-récolte low-cost", "domaine": "Agriculture", "palier": "C", "row": "agri", "xp": 180, "credit": "Avancé · durée estimée ~25h · 180 XP (arbre technologique)", "situation": "Une part importante des récoltes locales est perdue faute de stockage adapté.", "complication": "Sans conservation, les efforts agricoles sont partiellement gâchés après la récolte.", "solution": "Concevoir et tester un stockage low-cost (silo hermétique, séchage solaire) et mesurer la réduction des pertes.", "competences": "Génie agroalimentaire de base, méthode expérimentale comparative.", "outils": "Matériaux locaux (bidons, sacs hermétiques), balance, méthode avant/après.", "prereqs": ["C5"]}, {"id": "C13", "title": "Partenariat associatif pour un projet pilote eau", "domaine": "Impact social / Gestion de projet", "palier": "C", "row": "eau", "xp": 250, "credit": "Expert · durée estimée ~40h sur plusieurs mois · 250 XP (arbre technologique)", "situation": "Tu veux passer du prototype personnel à un impact réel sur une communauté.", "complication": "Un individu seul, sans structure, a peu de portée pour un projet communautaire.", "solution": "Approcher une association locale déjà active sur l'eau et proposer un projet pilote conjoint utilisant tes compétences.", "competences": "Gestion de partenariat, négociation, gestion multi-parties prenantes.", "outils": "Note de projet claire (objectifs, moyens, calendrier), jalons et réunions de suivi.", "prereqs": ["C2"]}, {"id": "C14", "title": "Mini-livre / e-book : un an de projets", "domaine": "Écriture", "palier": "C", "row": "lang", "xp": 200, "credit": "Avancé · durée estimée ~30h · 200 XP (arbre technologique)", "situation": "Tu as accumulé un an de projets, d'échecs et de réussites sans jamais les rassembler.", "complication": "Sans synthèse, ces expériences restent dispersées et invisibles.", "solution": "Rassembler les notes/le blog de l'année en un mini-livre structuré (auto-publié gratuitement, ex. Amazon KDP ou PDF partagé).", "competences": "Structuration éditoriale, réécriture, édition.", "outils": "Reprise du blog (A1), structure narrative claire, relecture par des pairs.", "prereqs": ["A1"]}, {"id": "C15", "title": "Candidature à une bourse internationale", "domaine": "Développement académique", "palier": "C", "row": "meta", "xp": 150, "credit": "Expert · durée estimée ~20h · 150 XP (arbre technologique)", "situation": "Tu veux accéder à plus de ressources, réseaux et opportunités que ton contexte actuel ne permet.", "complication": "Les bourses internationales sont très compétitives et demandent un dossier solide.", "solution": "Identifier 2-3 programmes pertinents (Mastercard Foundation, DAAD, Chevening) et construire un dossier valorisant tes projets.", "competences": "Rédaction de lettre de motivation, valorisation de son parcours, gestion de délais.", "outils": "Sites officiels des programmes, retours de mentors, méthode STAR.", "prereqs": ["C6", "C14"]}]};
+const PALIER_META = {
+  A: {title:'Palier A', sub:'Aucun matériel'},
+  B: {title:'Palier B', sub:'Petit matériel'},
+  C: {title:'Palier C', sub:'Projet ambitieux'}
+};
+const nodesById = {};
+DATA.nodes.forEach(n => nodesById[n.id] = n);
+const rowsById = {};
+DATA.rows.forEach(r => rowsById[r.id] = r);
+
+let doneSet = new Set();
+let activeFilters = new Set();
+let storageOK = true;
+let currentPanelId = null;
+
+const gridEl = document.getElementById('treeGrid');
+const svgEl = document.getElementById('edges');
+const backdropEl = document.getElementById('backdrop');
+const panelEl = document.getElementById('panel');
+
+function status(id){
+  if(doneSet.has(id)) return 'done';
+  const n = nodesById[id];
+  if(!n.prereqs || n.prereqs.length === 0) return 'available';
+  return n.prereqs.every(p => doneSet.has(p)) ? 'available' : 'locked';
+}
+function statusMap(){
+  const m = {};
+  DATA.nodes.forEach(n => m[n.id] = status(n.id));
+  return m;
+}
+
+async function loadProgress(){
+  try{
+    if(!window.storage) throw new Error('no-storage');
+    const res = await window.storage.get('techtree-done', false);
+    if(res && res.value){ doneSet = new Set(JSON.parse(res.value)); }
+  }catch(e){ /* fine: nothing saved yet, or storage unavailable */ }
+}
+async function saveProgress(){
+  try{
+    if(!window.storage) throw new Error('no-storage');
+    await window.storage.set('techtree-done', JSON.stringify([...doneSet]), false);
+  }catch(e){
+    storageOK = false;
+    document.getElementById('storageWarn').classList.add('show');
+  }
+}
+
+function iconFor(st){
+  if(st==='done') return '✓';
+  if(st==='available') return '✦';
+  return '🔒';
+}
+
+function renderStats(){
+  const totalXP = DATA.nodes.reduce((s,n)=>s+n.xp,0);
+  const doneXP = DATA.nodes.filter(n=>doneSet.has(n.id)).reduce((s,n)=>s+n.xp,0);
+  const doneCount = DATA.nodes.filter(n=>doneSet.has(n.id)).length;
+  document.getElementById('mainStatValue').innerHTML =
+    doneXP + ' XP <small>/ ' + totalXP + ' XP · ' + doneCount + ' / ' + DATA.nodes.length + ' nœuds révélés</small>';
+  document.getElementById('mainProgressFill').style.width = (totalXP? (doneXP/totalXP*100):0) + '%';
+
+  const wrap = document.getElementById('paliersStats');
+  wrap.innerHTML = '';
+  ['A','B','C'].forEach(p=>{
+    const nodes = DATA.nodes.filter(n=>n.palier===p);
+    const total = nodes.reduce((s,n)=>s+n.xp,0);
+    const done = nodes.filter(n=>doneSet.has(n.id)).reduce((s,n)=>s+n.xp,0);
+    const doneN = nodes.filter(n=>doneSet.has(n.id)).length;
+    const div = document.createElement('div');
+    div.className = 'mini-stat';
+    div.innerHTML = '<div class="stat-label">'+PALIER_META[p].title+'</div>'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+(total? (done/total*100):0)+'%"></div></div>'+
+      '<div class="stat-num">'+doneN+' / '+nodes.length+' · '+done+' XP</div>';
+    wrap.appendChild(div);
+  });
+}
+
+function renderFilters(){
+  const wrap = document.getElementById('filterChips');
+  wrap.innerHTML = '';
+  DATA.rows.forEach(r=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (activeFilters.has(r.id) ? ' active' : '');
+    chip.dataset.row = r.id;
+    chip.innerHTML = '<span class="status-dot" style="background:'+r.color+';box-shadow:0 0 6px '+r.color+'88;"></span>'+r.label;
+    wrap.appendChild(chip);
+  });
+}
+
+function renderGrid(){
+  const sm = statusMap();
+  gridEl.classList.toggle('filtering', activeFilters.size>0);
+
+  let html = '<svg id="edges"><defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"></path></marker></defs></svg>';
+
+  html += '<div class="corner"></div>';
+  ['A','B','C'].forEach(p=>{
+    html += '<div class="palier-head"><div class="p-title">'+PALIER_META[p].title+'</div><div class="p-sub">'+PALIER_META[p].sub+'</div></div>';
+  });
+
+  DATA.rows.forEach(row=>{
+    const dim = activeFilters.size>0 && !activeFilters.has(row.id);
+    html += '<div class="row-label'+(dim?' dim':'')+'"><span class="dot" style="background:'+row.color+'"></span>'+row.label+'</div>';
+    ['A','B','C'].forEach(p=>{
+      const nodes = DATA.nodes.filter(n=>n.row===row.id && n.palier===p).sort((a,b)=>a.id.localeCompare(b.id));
+      html += '<div class="cell">';
+      nodes.forEach(n=>{
+        const st = sm[n.id];
+        const match = activeFilters.size===0 || activeFilters.has(n.row);
+        html += '<div class="node '+st+(match?' match':'')+'" data-id="'+n.id+'" tabindex="0" role="button" style="--node-accent:'+row.color+'">'+
+          '<div class="n-id">'+n.id+'</div>'+
+          '<div class="n-title">'+n.title+'</div>'+
+          '<div class="n-foot"><span class="n-xp">'+n.xp+' XP</span><span class="n-icon">'+iconFor(st)+'</span></div>'+
+        '</div>';
+      });
+      html += '</div>';
+    });
+  });
+
+  gridEl.innerHTML = html;
+}
+
+function render(){
+  renderStats();
+  renderFilters();
+  renderGrid();
+  requestAnimationFrame(()=>{ sizeSvg(); drawEdges(); });
+}
+
+function sizeSvg(){
+  const svg = document.getElementById('edges');
+  if(!svg) return;
+  svg.style.left = gridEl.offsetLeft + 'px';
+  svg.style.top = gridEl.offsetTop + 'px';
+  const w = gridEl.offsetWidth, h = gridEl.offsetHeight;
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.style.width = w+'px';
+  svg.style.height = h+'px';
+}
+
+function relRect(el){
+  const r = el.getBoundingClientRect(), g = gridEl.getBoundingClientRect();
+  return {left:r.left-g.left, top:r.top-g.top, right:r.right-g.left, bottom:r.bottom-g.top, width:r.width, height:r.height};
+}
+
+function drawEdges(){
+  const svg = document.getElementById('edges');
+  if(!svg) return;
+  const defs = svg.querySelector('defs');
+  let out = defs ? defs.outerHTML : '';
+  DATA.nodes.forEach(n=>{
+    (n.prereqs||[]).forEach(p=>{
+      const srcEl = gridEl.querySelector('.node[data-id="'+p+'"]');
+      const tgtEl = gridEl.querySelector('.node[data-id="'+n.id+'"]');
+      if(!srcEl || !tgtEl) return;
+      const s = relRect(srcEl), t = relRect(tgtEl);
+      const satisfied = doneSet.has(p);
+      let d;
+      if(srcEl.closest('.cell') && n.palier !== p[0]){
+        const x1=s.right,y1=s.top+s.height/2, x2=t.left,y2=t.top+t.height/2;
+        const midX=(x1+x2)/2;
+        d = 'M '+x1+' '+y1+' C '+midX+' '+y1+', '+midX+' '+y2+', '+x2+' '+y2;
+      } else {
+        const x1=s.left+s.width/2, y1=s.bottom, x2=t.left+t.width/2, y2=t.top;
+        const midY=(y1+y2)/2;
+        d = 'M '+x1+' '+y1+' C '+x1+' '+midY+', '+x2+' '+midY+', '+x2+' '+y2;
+      }
+      out += '<path class="edge'+(satisfied?' satisfied':'')+'" d="'+d+'" marker-end="url(#arrow)" style="color:'+(satisfied?'var(--emerald)':'var(--locked)')+'"></path>';
+    });
+  });
+  svg.innerHTML = out;
+}
+
+/* ---------- Panel ---------- */
+function openPanel(id){
+  currentPanelId = id;
+  updatePanel(id);
+  panelEl.classList.add('open');
+  backdropEl.classList.add('open');
+}
+function closePanel(){
+  panelEl.classList.remove('open');
+  backdropEl.classList.remove('open');
+  currentPanelId = null;
+}
+function updatePanel(id){
+  const n = nodesById[id];
+  const row = rowsById[n.row];
+  const st = status(id);
+
+  document.getElementById('panelRowTag').innerHTML =
+    '<span class="dot" style="background:'+row.color+'"></span>'+row.label+' · '+n.domaine;
+  document.getElementById('panelId').textContent = id;
+  document.getElementById('panelTitle').textContent = n.title;
+
+  const badges = document.getElementById('panelBadges');
+  badges.innerHTML =
+    '<span class="badge">'+PALIER_META[n.palier].title+'</span>'+
+    '<span class="badge">'+n.xp+' XP</span>'+
+    '<span class="badge">'+n.credit.split('·')[0].trim()+'</span>'+
+    '<span class="badge st-'+st+'">'+(st==='done'?'✓ Achevé':st==='available'?'✦ Disponible':'🔒 Scellé')+'</span>';
+
+  document.getElementById('panelSituation').textContent = n.situation;
+  document.getElementById('panelComplication').textContent = n.complication;
+  document.getElementById('panelSolution').textContent = n.solution;
+  document.getElementById('panelCompetences').textContent = n.competences;
+  document.getElementById('panelOutils').textContent = n.outils;
+
+  const prereqSec = document.getElementById('panelPrereqSec');
+  const prereqList = document.getElementById('panelPrereqList');
+  if(!n.prereqs || n.prereqs.length===0){
+    prereqSec.style.display = 'none';
+  } else {
+    prereqSec.style.display = '';
+    prereqList.innerHTML = '';
+    n.prereqs.forEach(pid=>{
+      const pn = nodesById[pid];
+      const ok = doneSet.has(pid);
+      const item = document.createElement('div');
+      item.className = 'prereq-item ' + (ok?'ok':'no');
+      item.dataset.jump = pid;
+      item.innerHTML = '<span class="pi-icon">'+(ok?'✓':'○')+'</span>'+pid+' — '+pn.title;
+      prereqList.appendChild(item);
+    });
+  }
+
+  const btn = document.getElementById('panelToggleBtn');
+  if(st==='done'){
+    btn.className = 'btn-toggle undo';
+    btn.textContent = 'Annuler — marquer non terminé';
+    btn.disabled = false;
+  } else if(st==='available'){
+    btn.className = 'btn-toggle can-do';
+    btn.textContent = 'Marquer comme terminé';
+    btn.disabled = false;
+  } else {
+    btn.className = 'btn-toggle blocked';
+    btn.textContent = 'Prérequis manquants';
+    btn.disabled = true;
+  }
+}
+
+async function toggleDone(id){
+  const before = statusMap();
+  if(doneSet.has(id)) doneSet.delete(id); else doneSet.add(id);
+  await saveProgress();
+  render();
+  if(currentPanelId) updatePanel(currentPanelId);
+  requestAnimationFrame(()=>{
+    const toggledEl = gridEl.querySelector('.node[data-id="'+id+'"]');
+    if(toggledEl && doneSet.has(id)){
+      toggledEl.classList.add('reviving');
+      setTimeout(()=>toggledEl.classList.remove('reviving'), 950);
+    }
+    const after = statusMap();
+    DATA.nodes.forEach(n=>{
+      if(before[n.id]==='locked' && after[n.id]==='available'){
+        const el = gridEl.querySelector('.node[data-id="'+n.id+'"]');
+        if(el){ el.classList.add('newly-unlocked'); setTimeout(()=>el.classList.remove('newly-unlocked'), 2700); }
+      }
+    });
+  });
+}
+
+function focusNode(id){
+  const el = gridEl.querySelector('.node[data-id="'+id+'"]');
+  if(el){
+    el.scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+    el.classList.add('newly-unlocked');
+    setTimeout(()=>el.classList.remove('newly-unlocked'), 1600);
+  }
+}
+
+/* ---------- Events ---------- */
+gridEl.addEventListener('click', e=>{
+  const node = e.target.closest('.node');
+  if(node){ openPanel(node.dataset.id); }
+});
+gridEl.addEventListener('keydown', e=>{
+  if(e.key==='Enter' || e.key===' '){
+    const node = e.target.closest('.node');
+    if(node){ e.preventDefault(); openPanel(node.dataset.id); }
+  }
+});
+document.getElementById('filterChips').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  const id = chip.dataset.row;
+  if(activeFilters.has(id)) activeFilters.delete(id); else activeFilters.add(id);
+  render();
+});
+document.getElementById('panelClose').addEventListener('click', closePanel);
+backdropEl.addEventListener('click', closePanel);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanel(); });
+document.getElementById('panelToggleBtn').addEventListener('click', ()=>{
+  if(currentPanelId) toggleDone(currentPanelId);
+});
+document.getElementById('panelPrereqList').addEventListener('click', e=>{
+  const item = e.target.closest('.prereq-item');
+  if(item){ focusNode(item.dataset.jump); }
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Réinitialiser toute ta progression sur l\'arbre technologique ? Cette action est irréversible.')){
+    doneSet = new Set();
+    saveProgress();
+    render();
+    closePanel();
+  }
+});
+let resizeTO;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTO);
+  resizeTO = setTimeout(()=>{ sizeSvg(); drawEdges(); }, 120);
+});
+
+/* ---------- Init ---------- */
+(async function init(){
+  await loadProgress();
+  render();
+  window.addEventListener('load', ()=>{ sizeSvg(); drawEdges(); });
+  setTimeout(()=>{ sizeSvg(); drawEdges(); }, 400);
+})();
+</script>
+</body>
+</html>
