@@ -309,7 +309,7 @@
     </div>
   </div>
 
-  <p class="hint">Astuce : ta progression est sauvegardée automatiquement, en privé, liée à ton compte — tu peux fermer cette page et revenir plus tard.</p>
+  <p class="hint" id="storageHint">Astuce : ta progression est sauvegardée automatiquement, en privé, liée à ton compte — tu peux fermer cette page et revenir plus tard.</p>
 
   <footer>Construit à partir de « De l'étudiant au bâtisseur » et de tes 50 projets. Modifie librement le code de cette page (prérequis, couleurs, XP) — c'est ton arbre.</footer>
 </div>
@@ -321,7 +321,7 @@
   <div class="panel-id" id="panelId"></div>
   <div class="panel-title" id="panelTitle"></div>
   <div class="badges" id="panelBadges"></div>
-  <div class="storage-warn" id="storageWarn">Stockage indisponible dans ce contexte : ta progression restera visible pendant cette session mais ne sera pas sauvegardée après fermeture.</div>
+  <div class="storage-warn" id="storageWarn">Aucun stockage disponible ici : ta progression restera visible pendant cette session mais ne sera pas sauvegardée après fermeture (essaie un autre navigateur, ou ouvre la page depuis Claude.ai).</div>
   <div class="sec"><h4>Mise en situation</h4><p id="panelSituation"></p></div>
   <div class="sec"><h4>La complication</h4><p id="panelComplication"></p></div>
   <div class="sec"><h4>La solution apportée</h4><p id="panelSolution"></p></div>
@@ -368,20 +368,60 @@ function statusMap(){
   return m;
 }
 
+const LS_KEY = 'techtree-done-v1';
+let storageMode = 'unknown'; // 'claude' | 'local' | 'none'
+
+function setStorageHint(mode){
+  storageMode = mode;
+  const hint = document.getElementById('storageHint');
+  const warn = document.getElementById('storageWarn');
+  if(mode === 'claude'){
+    hint.textContent = "Astuce : ta progression est sauvegardée automatiquement, en privé, liée à ton compte Claude — ferme cette page, reviens plus tard, elle est toujours là.";
+    warn.classList.remove('show');
+  } else if(mode === 'local'){
+    hint.textContent = "Cette page est hébergée hors de Claude (ex. GitHub Pages) : ta progression est donc sauvegardée directement dans ce navigateur. Elle restera si tu reviens ici, sur ce même appareil et ce même navigateur — mais elle ne te suivra pas sur un autre appareil.";
+    warn.classList.remove('show');
+  } else {
+    hint.textContent = "Aucune sauvegarde possible ici (navigation privée ou stockage bloqué) : ta progression sera perdue si tu fermes la page.";
+    warn.classList.add('show');
+  }
+}
+
 async function loadProgress(){
+  if(typeof window.storage !== 'undefined' && window.storage){
+    try{
+      const res = await window.storage.get('techtree-done', false);
+      if(res && res.value){ doneSet = new Set(JSON.parse(res.value)); }
+      setStorageHint('claude');
+      return;
+    }catch(e){ /* key not found yet is normal; fall through only on real absence below */
+      setStorageHint('claude');
+      return;
+    }
+  }
   try{
-    if(!window.storage) throw new Error('no-storage');
-    const res = await window.storage.get('techtree-done', false);
-    if(res && res.value){ doneSet = new Set(JSON.parse(res.value)); }
-  }catch(e){ /* fine: nothing saved yet, or storage unavailable */ }
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) doneSet = new Set(JSON.parse(raw));
+    setStorageHint('local');
+  }catch(e){
+    setStorageHint('none');
+  }
 }
 async function saveProgress(){
+  if(typeof window.storage !== 'undefined' && window.storage){
+    try{
+      await window.storage.set('techtree-done', JSON.stringify([...doneSet]), false);
+      setStorageHint('claude');
+    }catch(e){
+      setStorageHint('none');
+    }
+    return;
+  }
   try{
-    if(!window.storage) throw new Error('no-storage');
-    await window.storage.set('techtree-done', JSON.stringify([...doneSet]), false);
+    localStorage.setItem(LS_KEY, JSON.stringify([...doneSet]));
+    setStorageHint('local');
   }catch(e){
-    storageOK = false;
-    document.getElementById('storageWarn').classList.add('show');
+    setStorageHint('none');
   }
 }
 
